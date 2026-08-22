@@ -140,7 +140,7 @@ function MovieDetailPage() {
                 onClick={() => {
                   if (!user) {
                     showToast(
-                      "Trebuie să fii logat pentru a adăuga la favorite",
+                      "You need to be logged in to add to favorites",
                       "error",
                     );
                     return;
