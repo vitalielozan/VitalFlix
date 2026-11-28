@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import { MovieContext } from "./context.js";
 import {
   addFavorite,
@@ -10,6 +10,7 @@ import {
 
 function MovieProvider({ children }) {
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const [favorites, setFavorites] = useState([]);
   const [favoritesLoading, setFavoritesLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -28,7 +29,7 @@ function MovieProvider({ children }) {
       setFavoritesLoading(true);
 
       try {
-        const userFavorites = await getUserFavorites(user.id);
+        const userFavorites = await getUserFavorites(getToken);
         setFavorites(userFavorites.map((row) => row.movie_data));
       } catch (error) {
         console.error("Error fetching favorites:", error);
@@ -38,7 +39,7 @@ function MovieProvider({ children }) {
     };
 
     fetchFavorites();
-  }, [user, isLoaded]);
+  }, [user, isLoaded, getToken]);
 
   useEffect(() => {
     const performSearch = async () => {
@@ -70,7 +71,7 @@ function MovieProvider({ children }) {
 
     if (exists) {
       try {
-        await removeFavorite(user.id, movie.id);
+        await removeFavorite(getToken, movie.id);
         setFavorites((prev) => prev.filter((fav) => fav.id !== movie.id));
       } catch (error) {
         console.error("Error removing favorite:", error);
@@ -79,11 +80,7 @@ function MovieProvider({ children }) {
     }
 
     try {
-      await addFavorite({
-        user_id: user.id,
-        movie_id: movie.id,
-        movie_data: movie,
-      });
+      await addFavorite(getToken, movie);
       setFavorites((prev) => [...prev, movie]);
     } catch (error) {
       console.error("Error adding favorite:", error);
